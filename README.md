@@ -18,8 +18,8 @@ Galaxy has no offline compiler, no error log and no line numbers. A map either l
 ## Setup
 
 ```bash
-git clone https://github.com/runbunbun/hots-custom-map-kit
-cd hots-custom-map-kit
+git clone https://github.com/runbunbun/heroes-of-the-storm-custom-map-workspace
+cd heroes-of-the-storm-custom-map-workspace
 scripts/setup.sh
 ```
 
