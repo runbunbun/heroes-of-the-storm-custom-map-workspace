@@ -18,7 +18,7 @@ Galaxy has no offline compiler, no error log and no line numbers. A map either l
 ## Setup
 
 ```bash
-git clone https://github.com/<you>/hots-custom-map-kit
+git clone https://github.com/runbunbun/hots-custom-map-kit
 cd hots-custom-map-kit
 scripts/setup.sh
 ```
@@ -64,4 +64,14 @@ Whatever the base, the map is deployed into the Try Mode slot and played from th
 
 ## Credits
 
-The heavy lifting is in the referenced projects: [jamiephan](https://github.com/jamiephan)'s extracted game data, map archive and TryMode 2.0; [grum/sc2-dev](https://github.com/grum/sc2-dev)'s natives; [thegraydot/mpqcli](https://github.com/thegraydot/mpqcli) and [StormLib](https://github.com/ladislav-zezula/StormLib). Heroes of the Storm and its data are property of Blizzard Entertainment. This repo contains no game files; the submodules and scripts fetch them from the projects above.
+The heavy lifting is in the referenced projects: [jamiephan](https://github.com/jamiephan)'s extracted game data, map archive and TryMode 2.0; [grum/sc2-dev](https://github.com/grum/sc2-dev)'s natives; [thegraydot/mpqcli](https://github.com/thegraydot/mpqcli) and [StormLib](https://github.com/ladislav-zezula/StormLib).
+
+## Legal
+
+This is an unofficial fan project, **not affiliated with or endorsed by Blizzard Entertainment**. Heroes of the Storm, Galaxy, and all game data, maps and trigger libraries are Blizzard's property.
+
+- The kit's own code and docs are [MIT licensed](LICENSE). The license covers only that original work.
+- **This repo contains no Blizzard game files.** Submodules and setup scripts fetch them from third-party projects, which keep their own terms. Three of them hold Blizzard material and have no license.
+- **Maps you build contain Blizzard data** and are governed by Blizzard's EULA and custom-content terms, not by this license. Check those before sharing or monetizing a map.
+
+Full details, including every submodule's license: [NOTICE.md](NOTICE.md).
