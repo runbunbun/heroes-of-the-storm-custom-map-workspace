@@ -9,7 +9,7 @@ Then, if the map directory has a patch_mapscript.py defining
 `patch(ms)`, calls it with a MapScript helper so the map can flip
 libCore_gv_sYS* flags, disable triggers, remove units, etc.
 
-Line endings are preserved (Try Mode's mapscript is CRLF, BHB's is LF),
+Line endings are preserved (stock mapscripts are CRLF),
 so a diff against the vanilla file shows only your patches.
 
 Usage: patch_mapscript.py <mapscript.galaxy> <map-dir> <LIB_INCLUDE> <LIB_PREFIX> [BASE_MAP]

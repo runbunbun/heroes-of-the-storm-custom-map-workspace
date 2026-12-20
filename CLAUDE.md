@@ -268,7 +268,7 @@ Runs as step 4 of `build-map.sh`, so the build fails before packing. **Does not 
 
 1. Extract the base MPQ into `build/<MAP_NAME>/`.
 2. **Lowercase top-level names** (the MPQ casing trap, below).
-3. Patch `mapscript.galaxy` (`scripts/patch_mapscript.py`): inject include + InitLib, then run the map's `patch(ms)` hook. Line endings are preserved: Try Mode is CRLF, BHB is LF.
+3. Patch `mapscript.galaxy` (`scripts/patch_mapscript.py`): inject include + InitLib, then run the map's `patch(ms)` hook. Line endings are preserved (stock mapscripts are CRLF).
 4. Non-ASCII guard, then `galaxy_validate.py`. Fail fast.
 5. Copy `overlay/` over the tree, then repack to `build/<MAP_NAME>.stormmap`. Verify the listing.
 6. **Symlink** (or copy, per `DEPLOY_MODE`) into `$HOTS_INSTALL/maps/heroes/singleplayermaps/<DEPLOY_SLOT>`. The game reads loose files in that folder in place of the built-in map. The script refuses to overwrite a real file there (e.g. an installed TryMode 2.0).
