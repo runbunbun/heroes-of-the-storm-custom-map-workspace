@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(scripts/build-map.sh *)",
+      "Bash(scripts/new-map.sh *)",
+      "Bash(scripts/fetch-base-map.sh *)",
+      "Bash(python3 scripts/galaxy_validate.py)",
+      "Bash(vendor/mpqcli/mpqcli list *)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:sc2mapster.fandom.com)",
+      "WebFetch(domain:s2editor-guides.readthedocs.io)",
+      "WebFetch(domain:mapster.talv.space)",
+      "WebFetch(domain:deaod.de)",
+      "WebFetch(domain:jamiephan.github.io)",
+      "WebFetch(domain:heroesofthestorm.fandom.com)"
+    ]
+  }
+}

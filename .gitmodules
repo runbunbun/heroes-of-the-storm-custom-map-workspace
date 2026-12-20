@@ -1,0 +1,22 @@
+[submodule "refs/HeroesOfTheStorm_Gamedata"]
+	path = refs/HeroesOfTheStorm_Gamedata
+	url = https://github.com/jamiephan/HeroesOfTheStorm_Gamedata.git
+	shallow = true
+[submodule "refs/HeroesOfTheStorm_TryMode2.0"]
+	path = refs/HeroesOfTheStorm_TryMode2.0
+	url = https://github.com/jamiephan/HeroesOfTheStorm_TryMode2.0.git
+	shallow = true
+[submodule "refs/HeroesOfTheStorm_S2MA"]
+	path = refs/HeroesOfTheStorm_S2MA
+	url = https://github.com/jamiephan/HeroesOfTheStorm_S2MA.git
+	shallow = true
+	update = none
+[submodule "refs/sc2-dev"]
+	path = refs/sc2-dev
+	url = https://github.com/grum/sc2-dev
+	shallow = true
+[submodule "vendor/mpqcli-src"]
+	path = vendor/mpqcli-src
+	url = https://github.com/thegraydot/mpqcli.git
+	shallow = true
+	ignore = dirty

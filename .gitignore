@@ -1,0 +1,19 @@
+# Build outputs + machine config
+/build/
+/local.env
+/build-mpqcli.log
+
+# Built tools (scripts/setup.sh builds these)
+/vendor/mpqcli/
+
+# Your maps live here and are NOT part of the kit. Remove these lines (or
+# keep maps in their own repo) if you want to version a map.
+/maps/*
+!/maps/README.md
+
+# Personal Claude Code settings
+/.claude/settings.local.json
+
+.DS_Store
+__pycache__/
+*.pyc

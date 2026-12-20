@@ -1,0 +1,21 @@
+// ===================================================================
+// HelloWorld - header: constants, globals, forward declarations.
+//
+// Galaxy is single-pass: anything called before its definition needs a
+// forward declaration here. ASCII ONLY in this file (any non-ASCII byte,
+// even in a comment, crashes the map at load).
+// ===================================================================
+
+const fixed libHW_GREET_DELAY = 5.0;
+
+// Globals: only simple literals at declaration. Anything else (TimerCreate,
+// Point(...), arithmetic) goes in libHW_InitVariables().
+bool libHW_InitLib_completed = false;
+int libHW_gv_helloCount = 0;
+timer libHW_gv_greetTimer;
+
+trigger libHW_gt_MapInit;
+trigger libHW_gt_Greet;
+trigger libHW_gt_ChatHello;
+
+void libHW_Msg (string lp_msg);

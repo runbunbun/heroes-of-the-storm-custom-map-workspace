@@ -1,0 +1,102 @@
+diff --git a/crc32.cpp b/crc32.cpp
+index a1ad3c5..509ccfb 100644
+--- a/crc32.cpp
++++ b/crc32.cpp
+@@ -8,8 +8,12 @@
+ 
+ // big endian architectures need #define __BYTE_ORDER __BIG_ENDIAN
+ #ifndef _MSC_VER
++#ifdef __APPLE__
++#include <machine/endian.h>
++#else
+ #include <endian.h>
+ #endif
++#endif
+ 
+ 
+ /// same as reset()
+diff --git a/keccak.cpp b/keccak.cpp
+index cba1cae..fe7cba3 100644
+--- a/keccak.cpp
++++ b/keccak.cpp
+@@ -8,8 +8,12 @@
+ 
+ // big endian architectures need #define __BYTE_ORDER __BIG_ENDIAN
+ #ifndef _MSC_VER
++#ifdef __APPLE__
++#include <machine/endian.h>
++#else
+ #include <endian.h>
+ #endif
++#endif
+ 
+ 
+ /// same as reset()
+diff --git a/md5.cpp b/md5.cpp
+index 2743319..e000dbb 100644
+--- a/md5.cpp
++++ b/md5.cpp
+@@ -7,8 +7,12 @@
+ #include "md5.h"
+ 
+ #ifndef _MSC_VER
++#ifdef __APPLE__
++#include <machine/endian.h>
++#else
+ #include <endian.h>
+ #endif
++#endif
+ 
+ 
+ /// same as reset()
+diff --git a/sha1.cpp b/sha1.cpp
+index 8331e92..d68b30d 100644
+--- a/sha1.cpp
++++ b/sha1.cpp
+@@ -8,8 +8,12 @@
+ 
+ // big endian architectures need #define __BYTE_ORDER __BIG_ENDIAN
+ #ifndef _MSC_VER
++#ifdef __APPLE__
++#include <machine/endian.h>
++#else
+ #include <endian.h>
+ #endif
++#endif
+ 
+ 
+ /// same as reset()
+diff --git a/sha256.cpp b/sha256.cpp
+index 8f0857d..511cc25 100644
+--- a/sha256.cpp
++++ b/sha256.cpp
+@@ -8,8 +8,12 @@
+ 
+ // big endian architectures need #define __BYTE_ORDER __BIG_ENDIAN
+ #ifndef _MSC_VER
++#ifdef __APPLE__
++#include <machine/endian.h>
++#else
+ #include <endian.h>
+ #endif
++#endif
+ 
+ //#define SHA2_224_SEED_VECTOR
+ 
+diff --git a/sha3.cpp b/sha3.cpp
+index 2f6bc7b..fa8cc0d 100644
+--- a/sha3.cpp
++++ b/sha3.cpp
+@@ -8,8 +8,12 @@
+ 
+ // big endian architectures need #define __BYTE_ORDER __BIG_ENDIAN
+ #ifndef _MSC_VER
++#ifdef __APPLE__
++#include <machine/endian.h>
++#else
+ #include <endian.h>
+ #endif
++#endif
+ 
+ #include <iostream>
+ 

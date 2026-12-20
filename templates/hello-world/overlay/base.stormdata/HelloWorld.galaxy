@@ -1,0 +1,86 @@
+// ===================================================================
+// HelloWorld - minimal kit map.
+//
+// - prints a message at map init
+// - prints another one after a timer fires (libHW_GREET_DELAY seconds)
+// - chat command:  hello   -> counts how many times you said it
+//
+// ASCII ONLY in this file.
+// ===================================================================
+
+include "HelloWorld_h"
+
+// -------------------------------------------------------------------
+// Helpers
+// -------------------------------------------------------------------
+
+void libHW_Msg (string lp_msg) {
+    UIDisplayMessage(PlayerGroupAll(), c_messageAreaChat,
+        StringToText("<c val=\"FFD700\">[Hello World]</c> " + lp_msg));
+}
+
+// -------------------------------------------------------------------
+// Trigger handlers. Signature is always (bool testConds, bool runActions).
+// -------------------------------------------------------------------
+
+bool libHW_gt_Greet_Func (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    libHW_Msg("timer fired -- type 'hello' in chat.");
+    return true;
+}
+
+bool libHW_gt_ChatHello_Func (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    libHW_gv_helloCount += 1;
+    libHW_Msg("hello #" + IntToString(libHW_gv_helloCount));
+    return true;
+}
+
+// Map init. Also calls every other handler once with runActions=false:
+// that puts them in the direct call graph, which Galaxy requires for any
+// function containing assignments (the "dead-code crash", see CLAUDE.md).
+// Each handler returns immediately, so the calls are no-ops.
+bool libHW_gt_MapInit_Func (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    libHW_gt_Greet_Func(false, false);
+    libHW_gt_ChatHello_Func(false, false);
+
+    libHW_Msg("loaded.");
+    TimerStart(libHW_gv_greetTimer, libHW_GREET_DELAY, false, c_timeGame);
+    return true;
+}
+
+// -------------------------------------------------------------------
+// Init (called from the base mapscript's InitLibs())
+// -------------------------------------------------------------------
+
+void libHW_InitVariables () {
+    libHW_gv_helloCount = 0;
+    libHW_gv_greetTimer = TimerCreate();
+}
+
+void libHW_InitTriggers () {
+    libHW_gt_MapInit = TriggerCreate("libHW_gt_MapInit_Func");
+    TriggerAddEventMapInit(libHW_gt_MapInit);
+
+    libHW_gt_Greet = TriggerCreate("libHW_gt_Greet_Func");
+    TriggerAddEventTimer(libHW_gt_Greet, libHW_gv_greetTimer);
+
+    libHW_gt_ChatHello = TriggerCreate("libHW_gt_ChatHello_Func");
+    TriggerAddEventChatMessage(libHW_gt_ChatHello, c_playerAny, "hello", true);
+}
+
+void libHW_InitLib () {
+    if (libHW_InitLib_completed) {
+        return;
+    }
+    libHW_InitLib_completed = true;
+    libHW_InitVariables();
+    libHW_InitTriggers();
+}
