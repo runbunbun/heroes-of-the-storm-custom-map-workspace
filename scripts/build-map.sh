@@ -93,7 +93,7 @@ done
 
 echo "[3/6] Patching mapscript.galaxy..."
 MS="$BUILD_DIR/mapscript.galaxy"
-python3 "$KIT_ROOT/scripts/patch_mapscript.py" "$MS" "$MAP_DIR" "$LIB_INCLUDE" "$LIB_PREFIX"
+python3 "$KIT_ROOT/scripts/patch_mapscript.py" "$MS" "$MAP_DIR" "$LIB_INCLUDE" "$LIB_PREFIX" "$BASE_MAP"
 
 # --- 4. ASCII guard + validate ---------------------------------------------------
 

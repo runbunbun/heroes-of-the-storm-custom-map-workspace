@@ -43,24 +43,24 @@ With Claude Code, open the repo and describe the map you want. It reads `CLAUDE.
 | Path | What |
 |---|---|
 | `CLAUDE.md` | Galaxy language reference, gotchas, pipeline, diagnosis. Read by Claude Code; `AGENTS.md` links to it. |
-| `scripts/` | `setup.sh`, `new-map.sh`, `build-map.sh`, `galaxy_validate.py`, `patch_mapscript.py`, `fetch-base-map.sh`, `undeploy.sh` |
-| `templates/hello-world/` | Minimal map: `map.conf`, `overlay/`, and a `patch_mapscript.py` with Try Mode recipes (no AI heroes / minions / merc camps / dummies) |
+| `scripts/` | `setup.sh`, `new-map.sh`, `build-map.sh`, `galaxy_validate.py`, `patch_mapscript.py`, `recipes.py`, `fetch-base-map.sh`, `undeploy.sh` |
+| `templates/hello-world/` | Minimal map: `map.conf`, `overlay/`, and a `patch_mapscript.py` that applies the right recipe for its base map |
 | `maps/` | Your maps. Gitignored; they're yours, not the kit's. |
 | `refs/` | Submodules: [HeroesOfTheStorm_Gamedata](https://github.com/jamiephan/HeroesOfTheStorm_Gamedata), [HeroesOfTheStorm_S2MA](https://github.com/jamiephan/HeroesOfTheStorm_S2MA) (sparse), [HeroesOfTheStorm_TryMode2.0](https://github.com/jamiephan/HeroesOfTheStorm_TryMode2.0), [sc2-dev](https://github.com/grum/sc2-dev) |
 | `vendor/mpqcli-src/` | Submodule: [thegraydot/mpqcli](https://github.com/thegraydot/mpqcli), built into `vendor/mpqcli/` |
 | `patches/` | Local fixes applied by `setup.sh` (macOS `endian.h` for hash-library) |
 | `docs/REFERENCES.md` | What each reference is for, plus online docs |
 
-## Other base maps
+## Base maps
 
-Try Me Mode is the easy default. Any stock map works as a base:
+New maps build on **Try Me Mode** by default. Any stock map works as a base: all 17 battlegrounds, arenas, brawls and sandboxes.
 
 ```bash
 scripts/fetch-base-map.sh --list
-scripts/new-map.sh my-map --base "Blackheart's Bay"
+scripts/new-map.sh my-map --base "Cursed Hollow"
 ```
 
-Battleground bases need more patching to turn off towers, minions and talents. See "Base map notes" in `CLAUDE.md`.
+Whatever the base, the map is deployed into the Try Mode slot and played from the Try Mode menu. The template detects the base and applies the matching recipe from `scripts/recipes.py`. On Try Mode, each recipe flag strips one system: AI heroes, minions, merc camps, dummies. On a battleground, it turns off towers, minions, merc camps, talents, XP and the map mechanic, and each can be kept with a flag. See "Base maps" in `CLAUDE.md`.
 
 ## Credits
 

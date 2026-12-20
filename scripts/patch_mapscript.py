@@ -12,7 +12,10 @@ libCore_gv_sYS* flags, disable triggers, remove units, etc.
 Line endings are preserved (Try Mode's mapscript is CRLF, BHB's is LF),
 so a diff against the vanilla file shows only your patches.
 
-Usage: patch_mapscript.py <mapscript.galaxy> <map-dir> <LIB_INCLUDE> <LIB_PREFIX>
+Usage: patch_mapscript.py <mapscript.galaxy> <map-dir> <LIB_INCLUDE> <LIB_PREFIX> [BASE_MAP]
+
+scripts/recipes.py (importable from the hook) has ready-made Try Mode and
+battleground patches.
 """
 
 import importlib.util
@@ -26,8 +29,15 @@ class MapScript:
     marker matches exactly once, so a game patch that changes the base
     mapscript fails the build loudly instead of silently doing nothing."""
 
-    def __init__(self, text):
+    def __init__(self, text, base_map=""):
         self.text = text
+        self.base_map = base_map
+
+    @property
+    def is_try_mode(self):
+        """True when the base is Try Me Mode (detected from its content, so
+        it also works for a BASE_MAP given as a path)."""
+        return "gv_pLAYER_AI_AllyHero" in self.text and "gt_TargetDummyInitialize" in self.text
 
     def count(self, s):
         return self.text.count(s)
@@ -78,10 +88,12 @@ def inject_lib(ms, lib_include, lib_prefix):
 
 def main():
     path, map_dir, lib_include, lib_prefix = sys.argv[1:5]
+    base_map = sys.argv[5] if len(sys.argv) > 5 else ""
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # for `import recipes`
     path = pathlib.Path(path)
     raw = path.read_bytes().decode("ascii")
     crlf = "\r\n" in raw
-    ms = MapScript(raw.replace("\r\n", "\n"))
+    ms = MapScript(raw.replace("\r\n", "\n"), base_map)
 
     inject_lib(ms, lib_include, lib_prefix)
 

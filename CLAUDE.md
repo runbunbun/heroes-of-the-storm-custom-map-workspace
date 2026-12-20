@@ -8,7 +8,7 @@ Guidance for Claude Code (and other coding agents -- `AGENTS.md` is a symlink to
 
 A kit for building **single-player custom maps for Heroes of the Storm**: Galaxy script + XML overlays layered on top of a stock map and repacked as an MPQ that the game loads in place of Try Mode.
 
-- `scripts/` -- the pipeline (setup, scaffold, build, validate, deploy).
+- `scripts/` -- the pipeline (setup, scaffold, build, validate, deploy) and `recipes.py` (base-map patches).
 - `templates/hello-world/` -- the minimal map every new map is copied from.
 - `maps/` -- the user's own maps. **Gitignored**; they are not part of the kit.
 - `refs/` -- reference repos as git submodules. Grep them; don't guess.
@@ -27,7 +27,7 @@ There is **no offline Galaxy compiler**. Every Galaxy change needs the game to l
 | New map | `scripts/new-map.sh <kebab-name> [--prefix libXX] [--base "Map Name"]` |
 | Build + deploy | `scripts/build-map.sh maps/<name>` (`--no-deploy` to only build) |
 | Validate only | `GALAXY_OVERLAY_BASE=maps/<name>/overlay/base.stormdata python3 scripts/galaxy_validate.py` (build-map passes extra lib signatures too) |
-| Get another base map | `scripts/fetch-base-map.sh "Blackheart's Bay"` / `--list` |
+| Use another base map | `scripts/new-map.sh <name> --base "Cursed Hollow"`, or set `BASE_MAP` in `map.conf` and `scripts/fetch-base-map.sh "<Map>"` (`--list` shows all) |
 | Restore vanilla Try Mode | `scripts/undeploy.sh` |
 | Non-ASCII audit | `LC_ALL=C grep -rnE $'[\x80-\xff]' maps/<name>/` |
 
@@ -58,7 +58,7 @@ maps/<name>/
             GameData/*.xml           optional data overrides
 ```
 
-`build-map.sh` injects `include "<LIB_INCLUDE>"` after the base mapscript's last include and `<LIB_PREFIX>_InitLib();` after the last `lib*_InitLib();` in `InitLibs()`. Everything else about the base map is changed in `patch_mapscript.py`, through `ms.sub` / `ms.set_global` / `ms.disable_line` / `ms.insert_after`. Each of these asserts its marker matches exactly once, so a game update that moves things fails the build loudly. The template's `patch_mapscript.py` has proven Try Mode recipes (no AI heroes, no minions, no merc camps, cleared target dummies) behind flags.
+`build-map.sh` injects `include "<LIB_INCLUDE>"` after the base mapscript's last include and `<LIB_PREFIX>_InitLib();` after the last `lib*_InitLib();` in `InitLibs()`. Everything else about the base map is changed in `patch_mapscript.py`, through `ms.sub` / `ms.set_global` / `ms.disable_line` / `ms.insert_after`. Each of these asserts its marker matches exactly once, so a game update that moves things fails the build loudly. Ready-made recipes for Try Me Mode and for every battleground live in `scripts/recipes.py`. The template's hook picks the right one from the base, so changing `BASE_MAP` is all it takes to switch (see "Base maps").
 
 ---
 
@@ -378,39 +378,35 @@ base.stormdata/
 
 ---
 
-## Base map notes
+## Base maps
 
-### Try Me Mode (default base)
+**Default: Try Me Mode.** Every scaffolded map builds on it unless `--base`/`BASE_MAP` says otherwise. Any map in S2MA works as a base (`scripts/fetch-base-map.sh --list`). Whatever the base, the result is deployed into the **Try Mode slot** and launched from the Try Mode menu as a single-player game.
 
-- One human player (player 1) with their hero already spawned, plus target dummies, an AI ally (Anduin) and an AI enemy (Arthas), minions, and merc camps. The template's `patch_mapscript.py` recipes remove each of these.
-- Extracts lowercase; mapscript is CRLF.
+The template's `patch_mapscript.py` checks `ms.is_try_mode` and applies the matching recipe from `scripts/recipes.py`. Changing `BASE_MAP` needs no other edits.
 
-### Blackheart's Bay facts (confirmed in-game)
+| Recipe | Bases | What it does |
+|---|---|---|
+| `recipes.try_mode(ms, no_ai_heroes, minions_off, merc_camps_off, clear_dummies)` | Try Me Mode | Each flag removes one Try Mode system. All default off (vanilla Try Mode + your lib). |
+| `recipes.battleground_quiet(ms, towns, merc_camps, watch_towers, tower_ai, minion_ai, talents, xp, map_mechanic, brawl_mode=True)` | Every standard battleground | Turns the gameplay loop off. Pass `True` to keep a system. |
 
-- **`libCore_gv_cOMPUTER_Hostile = 15`** in BHB single-player context. This is the only confirmed-working enemy player slot for spawning dummies. Players 6/11 either don't exist or aren't reliably hostile.
+Both reproduce, line for line, mapscript patches that loaded in-game (Try Mode with all four flags on; `battleground_quiet()` defaults on Blackheart's Bay). All 17 battlegrounds plus Try Me Mode build and validate with the template. Only those two configurations have been confirmed in-game, so treat other bases as "should work" until someone loads them.
+
+### Try Me Mode
+
+- One human player (player 1) with their hero already spawned, target dummies, an AI ally (Anduin), an AI enemy (Arthas), minions and merc camps.
+- Extracts lowercase; mapscript is CRLF (preserved by the build).
+- The target dummies, healing dummy and loot banners are placed units removed by id (`UnitFromId(...)`); see `recipes.py`.
+
+### Battlegrounds
+
+- Every battleground's `InitializeMap` trigger assigns the same five `libCore_gv_sYS*` flags (Towns, JungleCreepCamps, JungleWatchTowers, TowerAI, MinionAI). `sYSTalentsOn`, `sYSXPOn` and `sYSIsBrawlGame` are libCore globals the mapscript doesn't assign; the recipe inserts them after `sYSMinionAI`.
+- **Map mechanics:** 12 battlegrounds start theirs with one `libMapM_gf_MapMechanicAdd(...)` line, which the recipe comments out. **Alterac Pass, Garden of Terror, Hanamura Temple, Silver City and Volskaya Foundry** don't; their mechanic still runs. Find its trigger in `build/<MAP_NAME>/mapscript.galaxy` and the map's `Lib*.galaxy` if you need it gone.
+- Battlegrounds extract **CamelCase** (`MapScript.galaxy`, `Base.StormData/`); the build lowercases them.
+- **`libCore_gv_cOMPUTER_Hostile = 15`** in single-player battleground context (confirmed on Blackheart's Bay). This is the only confirmed-working enemy player slot for spawning dummies. Players 6/11 either don't exist or aren't reliably hostile.
 - **`HeroLiLi`** (and other `Hero*` unit types) can be spawned as player-15 dummies.
-- **`TargetHeroDummy`** is TryMode-only — defined in TryMode's UnitData, not BHB.
+- **`TargetHeroDummy`** exists only in Try Me Mode's own UnitData; battleground bases don't have it.
 - **`StormGameStartPathingBlocker` and `StormGameStartPathingBlockerDiagonal`** are the invisible pregame walls. Owned by player 0. Plain `UnitRemove` is a no-op on them; TryMode removes them via a specific filtered `UnitGroup` query — we haven't found a working in-game removal yet, so we currently accept the 30s pregame.
 - **Towers/forts/cores** are spawned at MapInit. Plain `UnitRemove` works to drop them. **Do NOT `UnitKill` the core** — it triggers core-destroyed = game-over instantly.
-
-
-BHB's `mapscript.galaxy` sets `libCore_gv_sYS*` flags that control most of the gameplay loop. This `patch_mapscript.py` turns it off. It's the same patch set the reset-challenge prototype used in-game:
-
-```python
-def patch(ms):
-    # Assigned in BHB's mapscript: flip them.
-    for flag in ("sYSTowns", "sYSJungleCreepCamps", "sYSJungleWatchTowers", "sYSTowerAI", "sYSMinionAI"):
-        ms.set_global("libCore_gv_" + flag, "false")
-    # NOT assigned in BHB's mapscript (libCore globals): insert them after the group.
-    ms.insert_after("    libCore_gv_sYSMinionAI = false;\n",
-                    "    libCore_gv_sYSTalentsOn = false;\n"     # no talent-pick pause
-                    "    libCore_gv_sYSXPOn = false;\n"
-                    "    libCore_gv_sYSIsBrawlGame = true;\n")   # skips most tutorial overlays
-    # Kill the doubloon map mechanic.
-    ms.disable_line("libMapM_gf_MapMechanicAdd(libBBAY_gv_mMBBCannonballsMechanicName_C, gt_InitializeMapMechanic);")
-```
-
-(Check the exact text in `build/<MAP_NAME>/mapscript.galaxy`. `set_global`/`disable_line` assert a single match.)
 
 ---
 
